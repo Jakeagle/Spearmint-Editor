@@ -1,0 +1,53 @@
+{
+  "name": "spearmint-editor",
+  "version": "1.0.0",
+  "description": "An educational code editor that teaches you how to code",
+  "homepage": "https://github.com/Jakeagle/Spearmint-Editor",
+  "main": "main.js",
+  "author": "Ferguson Software Solutions, LLC <support@fergusonsoftware.com>",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:linux": "electron-builder --linux deb AppImage",
+    "build:linux-deb": "electron-builder --linux deb",
+    "build:win": "electron-builder --win nsis portable",
+    "build:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "latest",
+    "electron-builder": "latest"
+  },
+  "dependencies": {
+    "electron-reload": "^2.0.0-alpha.1"
+  },
+  "build": {
+    "appId": "com.spearmint.editor",
+    "productName": "Spearmint",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "core/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "linux": {
+      "target": [
+        "deb",
+        "AppImage"
+      ],
+      "category": "Development"
+    },
+    "mac": {
+      "target": "dmg"
+    }
+  }
+}

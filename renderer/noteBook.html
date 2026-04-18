@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spearmint</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  >
+  <style>
+    :root {
+      --bg-app: #0b1311;
+      --bg-nav: #0f1916;
+      --bg-sidebar-tools: #0c1512;
+      --bg-sidebar-main: #101c18;
+      --bg-editor: #121f1a;
+      --bg-chat: #0f1916;
+      --bg-panel: rgba(159, 255, 217, 0.05);
+      --border-soft: rgba(159, 255, 217, 0.12);
+      --border-strong: rgba(159, 255, 217, 0.2);
+      --text-main: #ecfff8;
+      --text-muted: #9fc1b6;
+      --mint: #59f3bd;
+      --mint-soft: rgba(89, 243, 189, 0.16);
+      --mint-strong: rgba(89, 243, 189, 0.3);
+      --danger: #ff6a7c;
+      --shadow-panel: 0 18px 40px rgba(0, 0, 0, 0.28);
+      --radius-lg: 0;
+      --radius-md: 0;
+      --radius-sm: 0;
+      --navbar-height: 42px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at top, rgba(89, 243, 189, 0.08), transparent 28%), var(--bg-app);
+      color: var(--text-main);
+      font-family: "Segoe UI", "SF Pro Display", "Helvetica Neue", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(89, 243, 189, 0.03), transparent 24%),
+        var(--bg-app);
+    }
+
+    .window-bar {
+      height: var(--navbar-height);
+      min-height: var(--navbar-height);
+      padding: 0 0.55rem;
+      background: rgba(15, 25, 22, 0.92);
+      border-bottom: 1px solid var(--border-soft);
+      -webkit-app-region: drag;
+      backdrop-filter: blur(16px);
+    }
+
+    .window-bar .interactive,
+    .window-bar button,
+    .window-bar a {
+      -webkit-app-region: no-drag;
+    }
+
+    .app-logo {
+      width: 1.3rem;
+      height: 1.3rem;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        linear-gradient(135deg, rgba(89, 243, 189, 0.95), rgba(126, 255, 230, 0.55));
+      color: #042219;
+      font-size: 0.72rem;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(89, 243, 189, 0.18);
+    }
+
+    .app-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .menu-link {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 0.2rem 0.42rem;
+      border-radius: 0;
+      font-size: 0.76rem;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .menu-link:hover,
+    .menu-link:focus-visible {
+      color: var(--text-main);
+      background: var(--mint-soft);
+      outline: none;
+    }
+
+    .menu-group {
+      position: relative;
+    }
+
+    .menu-dropdown {
+      position: absolute;
+      top: calc(100% + 0.55rem);
+      left: 0;
+      min-width: 210px;
+      padding: 0.45rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: rgba(10, 18, 15, 0.98);
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.34);
+      display: none;
+      z-index: 50;
+    }
+
+    .menu-dropdown.is-open {
+      display: block;
+    }
+
+    .menu-option {
+      width: 100%;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+      font-size: 0.9rem;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .menu-option:hover,
+    .menu-option:focus-visible {
+      background: var(--mint-soft);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .menu-option-hint {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .window-title {
+      max-width: 100%;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .window-controls {
+      gap: 0.28rem;
+    }
+
+    .window-control {
+      width: 1.7rem;
+      height: 1.7rem;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-main);
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .window-control:hover,
+    .window-control:focus-visible {
+      transform: translateY(-1px);
+      background: var(--mint-soft);
+      border-color: var(--mint-strong);
+      outline: none;
+    }
+
+    .window-control.close:hover,
+    .window-control.close:focus-visible {
+      background: rgba(255, 106, 124, 0.14);
+      border-color: rgba(255, 106, 124, 0.34);
+    }
+
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      padding: 0;
+      gap: 0;
+    }
+
+    .panel {
+      min-height: 0;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: hidden;
+    }
+
+    .section-label {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .icon-sidebar {
+      width: 72px;
+      min-width: 72px;
+      background: linear-gradient(180deg, rgba(12, 21, 18, 0.96), rgba(8, 14, 12, 0.98));
+      border-right: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0.65rem;
+    }
+
+    .tool-stack,
+    .tool-footer {
+      gap: 0.7rem;
+    }
+
+    .tool-button {
+      width: 2.65rem;
+      height: 2.65rem;
+      border-radius: 0;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+    }
+
+    .tool-button:hover,
+    .tool-button:focus-visible,
+    .tool-button.is-active {
+      color: var(--text-main);
+      background: var(--mint-soft);
+      border-color: var(--mint-strong);
+      outline: none;
+    }
+
+    .explorer-panel {
+      min-width: 280px;
+      background:
+        linear-gradient(180deg, rgba(89, 243, 189, 0.03), transparent 18%),
+        var(--bg-sidebar-main);
+      border-right: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 1rem 1rem 0.8rem;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .panel-body {
+      min-height: 0;
+      padding: 1rem;
+      overflow: auto;
+    }
+
+    .panel-frame {
+      min-height: 100%;
+      border: 1px dashed var(--border-soft);
+      border-radius: 0;
+      background: var(--bg-panel);
+    }
+
+    .editor-panel {
+      flex: 1 1 auto;
+      min-width: 0;
+      background:
+        linear-gradient(180deg, rgba(89, 243, 189, 0.05), transparent 22%),
+        var(--bg-editor);
+      border-right: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-toolbar {
+      flex: 0 0 auto;
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .editor-surface {
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .editor-canvas {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      border: 1px solid var(--border-soft);
+      border-radius: 0;
+      background: #0f1814;
+      overflow: hidden;
+    }
+
+    .editor-shell {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      align-items: stretch;
+      background: #0f1814;
+      overflow: hidden;
+    }
+
+    .editor-line-numbers {
+      width: 56px;
+      flex: 0 0 56px;
+      height: 100%;
+      margin: 0;
+      padding: 1rem 0.75rem 1rem 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+      background: #0c1512;
+      color: #5e7a70;
+      text-align: right;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      user-select: none;
+      overflow: hidden;
+      white-space: pre;
+      pointer-events: none;
+    }
+
+    .editor-input {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      resize: none;
+      margin: 0;
+      padding: 1rem 1.1rem;
+      background: #0f1814;
+      color: var(--text-main);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      tab-size: 2;
+      white-space: pre;
+      overflow-x: auto;
+      overflow-y: auto;
+      caret-color: var(--mint);
+    }
+
+    .editor-input::placeholder {
+      color: #567167;
+    }
+
+    .chat-panel {
+      min-width: 320px;
+      max-width: 420px;
+      background:
+        linear-gradient(180deg, rgba(89, 243, 189, 0.04), transparent 18%),
+        var(--bg-chat);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-layout {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .chat-thread {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .chat-composer {
+      flex: 0 0 auto;
+      min-height: 148px;
+    }
+
+    .chat-input {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--border-soft);
+      border-radius: 0;
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-main);
+      resize: none;
+      padding: 0.9rem 1rem;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--mint-strong);
+      box-shadow: 0 0 0 0.2rem rgba(89, 243, 189, 0.12);
+    }
+
+    .muted-label {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .explorer-subtitle {
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .explorer-back-button {
+      border: 1px solid var(--border-soft);
+      border-radius: 0;
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-main);
+      padding: 0.3rem 0.55rem;
+      font-size: 0.76rem;
+      line-height: 1;
+      transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .explorer-back-button:hover,
+    .explorer-back-button:focus-visible {
+      background: var(--mint-soft);
+      border-color: var(--mint-strong);
+      outline: none;
+    }
+
+    .explorer-back-button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .explorer-tree,
+    .explorer-tree ul {
+      list-style: none;
+      margin: 0;
+      padding-left: 0;
+    }
+
+    .explorer-children {
+      margin-left: 0.85rem;
+      padding-left: 0.6rem;
+      border-left: 1px solid var(--border-soft);
+    }
+
+    .explorer-entry {
+      color: var(--text-main);
+      background: transparent;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+    }
+
+    .explorer-entry:hover,
+    .explorer-entry:focus-visible {
+      background: var(--mint-soft);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .explorer-entry.is-active {
+      background: rgba(89, 243, 189, 0.22);
+      border-color: var(--mint-strong);
+    }
+
+    .explorer-entry-icon {
+      flex: 0 0 auto;
+      width: 0.9rem;
+      height: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .explorer-entry-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .editor-file-content {
+      display: none;
+    }
+
+    .window-control svg,
+    .tool-button svg {
+      width: 0.82rem;
+      height: 0.82rem;
+    }
+
+    @media (max-width: 1199.98px) {
+      .explorer-panel {
+        min-width: 240px;
+      }
+
+      .chat-panel {
+        min-width: 280px;
+      }
+    }
+
+    @media (max-width: 991.98px) {
+      .workspace {
+        overflow: auto;
+      }
+
+      .app-main {
+        min-width: 1180px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid app-shell d-flex flex-column px-0">
+    <header class="window-bar d-flex align-items-center justify-content-between gap-3">
+      <div class="interactive d-flex align-items-center gap-3 flex-shrink-0">
+        <div class="d-flex align-items-center gap-2">
+          <span class="app-logo" aria-hidden="true">S</span>
+          <span class="app-title">Spearmint</span>
+        </div>
+        <nav class="d-flex align-items-center gap-1" aria-label="Application menu">
+          <div class="menu-group interactive">
+            <button class="menu-link" id="menu-file-button" type="button" data-menu-target="menu-file-dropdown" aria-expanded="false" aria-controls="menu-file-dropdown">File</button>
+            <div class="menu-dropdown" id="menu-file-dropdown" role="menu" aria-label="File menu">
+              <button class="menu-option" type="button" id="menu-file-open" role="menuitem">
+                <span>Open File</span>
+                <span class="menu-option-hint">Ctrl+O</span>
+              </button>
+              <button class="menu-option" type="button" id="menu-file-open-folder" role="menuitem">
+                <span>Open Folder</span>
+                <span class="menu-option-hint">Ctrl+K</span>
+              </button>
+              <button class="menu-option" type="button" id="menu-file-save" role="menuitem">
+                <span>Save</span>
+                <span class="menu-option-hint">Ctrl+S</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-group interactive">
+            <button class="menu-link" id="menu-edit-button" type="button" data-menu-target="menu-edit-dropdown" aria-expanded="false" aria-controls="menu-edit-dropdown">Edit</button>
+            <div class="menu-dropdown" id="menu-edit-dropdown" role="menu" aria-label="Edit menu">
+              <button class="menu-option" type="button" id="menu-edit-undo" role="menuitem">
+                <span>Undo</span>
+                <span class="menu-option-hint">Ctrl+Z</span>
+              </button>
+              <button class="menu-option" type="button" id="menu-edit-redo" role="menuitem">
+                <span>Redo</span>
+                <span class="menu-option-hint">Ctrl+Y</span>
+              </button>
+              <button class="menu-option" type="button" id="menu-edit-find" role="menuitem">
+                <span>Find</span>
+                <span class="menu-option-hint">Ctrl+F</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-group interactive">
+            <button class="menu-link" id="menu-view-button" type="button" data-menu-target="menu-view-dropdown" aria-expanded="false" aria-controls="menu-view-dropdown">View</button>
+            <div class="menu-dropdown" id="menu-view-dropdown" role="menu" aria-label="View menu">
+              <button class="menu-option" type="button" id="menu-view-explorer" role="menuitem">
+                <span>Toggle Explorer</span>
+                <span class="menu-option-hint">Ctrl+B</span>
+              </button>
+              <button class="menu-option" type="button" id="menu-view-chat" role="menuitem">
+                <span>Toggle Coach</span>
+                <span class="menu-option-hint">Alt+C</span>
+              </button>
+              <button class="menu-option" type="button" id="menu-view-command-palette" role="menuitem">
+                <span>Command Palette</span>
+                <span class="menu-option-hint">Ctrl+Shift+P</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="menu-group interactive">
+            <button class="menu-link" id="menu-help-button" type="button" data-menu-target="menu-help-dropdown" aria-expanded="false" aria-controls="menu-help-dropdown">Help</button>
+            <div class="menu-dropdown" id="menu-help-dropdown" role="menu" aria-label="Help menu">
+              <button class="menu-option" type="button" id="menu-help-docs" role="menuitem">
+                <span>Documentation</span>
+                <span class="menu-option-hint">F1</span>
+              </button>
+              <button class="menu-option" type="button" id="menu-help-shortcuts" role="menuitem">
+                <span>Keyboard Shortcuts</span>
+                <span class="menu-option-hint">Ctrl+K Ctrl+S</span>
+              </button>
+              <button class="menu-option" type="button" id="menu-help-about" role="menuitem">
+                <span>About Spearmint</span>
+                <span class="menu-option-hint">Info</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <div class="window-title text-center flex-grow-1 px-3" id="window-title" aria-live="polite"></div>
+
+      <div class="interactive window-controls d-flex align-items-center flex-shrink-0" aria-label="Window controls">
+        <button class="window-control" id="window-minimize" type="button" aria-label="Minimize window">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="window-control" id="window-maximize" type="button" aria-label="Maximize window">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="3.25" y="3.25" width="9.5" height="9.5" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </button>
+        <button class="window-control close" id="window-close" type="button" aria-label="Close window">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace flex-grow-1 d-flex overflow-hidden">
+      <div class="app-main row g-0 flex-grow-1 min-vh-0">
+        <aside class="col-auto d-flex">
+          <section class="icon-sidebar panel" aria-label="Primary tools">
+            <div class="tool-stack d-flex flex-column align-items-center">
+              <button class="tool-button is-active" id="tool-notebook" type="button" data-tool-name="Notebook" aria-label="Notebook">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2.75 3.25h3.3l1.2 1.5h6v7.5a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                </svg>
+              </button>
+              <button class="tool-button" id="tool-library" type="button" data-tool-name="Library" aria-label="Library">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="7" cy="7" r="3.75" stroke="currentColor" stroke-width="1.3"/>
+                  <path d="M10 10l3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+              </button>
+              <button class="tool-button" id="tool-coach" type="button" data-tool-name="Coach" aria-label="Coach">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="4" cy="4" r="1.6" stroke="currentColor" stroke-width="1.2"/>
+                  <circle cx="12" cy="4" r="1.6" stroke="currentColor" stroke-width="1.2"/>
+                  <circle cx="8" cy="12" r="1.6" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M5.4 4h1.2a2 2 0 0 1 2 2v3.8M10.6 4H9.4a2 2 0 0 0-2 2v3.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="tool-footer d-flex flex-column align-items-center">
+              <button class="tool-button" type="button" aria-label="Settings">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M8 2.5v1.4M8 12.1v1.4M3.9 3.9l1 1M11.1 11.1l1 1M2.5 8h1.4M12.1 8h1.4M3.9 12.1l1-1M11.1 4.9l1-1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                  <circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.2"/>
+                </svg>
+              </button>
+            </div>
+          </section>
+
+          <section class="explorer-panel panel flex-grow-1" aria-labelledby="explorer-title">
+            <div class="panel-header d-flex align-items-center justify-content-between gap-3">
+              <div>
+                <div class="section-label" id="explorer-title">Explorer</div>
+                <div class="explorer-subtitle mt-1" id="explorer-current-name"></div>
+              </div>
+              <button class="explorer-back-button interactive" id="explorer-back-button" type="button" aria-label="Go to parent directory" disabled>Up</button>
+            </div>
+            <div class="panel-body">
+              <div class="panel-frame h-100" id="file-explorer" aria-label="File explorer"></div>
+            </div>
+          </section>
+        </aside>
+
+        <section class="col editor-panel panel" aria-labelledby="editor-title">
+          <div class="editor-toolbar d-flex align-items-center justify-content-between gap-3">
+            <div class="section-label" id="editor-title">Editor</div>
+            <div class="muted-label" id="editor-path" aria-live="polite"></div>
+          </div>
+          <div class="editor-surface">
+            <div class="editor-canvas h-100" id="editor-surface" aria-label="Code editor">
+              <div class="editor-shell h-100">
+                <pre class="editor-line-numbers" id="editor-line-numbers" aria-hidden="true">1</pre>
+                <textarea class="editor-input" id="editor-input" spellcheck="false" placeholder="Open a file or start typing."></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="col-auto chat-panel panel" aria-labelledby="chat-title">
+          <div class="panel-header d-flex align-items-center justify-content-between gap-3">
+            <div class="section-label" id="chat-title">Assistant</div>
+          </div>
+          <div class="panel-body">
+            <div class="chat-layout h-100">
+              <div class="panel-frame chat-thread" id="chat-thread" aria-label="Assistant conversation"></div>
+              <div class="chat-composer">
+                <label class="visually-hidden" for="chat-input">Message assistant</label>
+                <textarea
+                  class="chat-input"
+                  id="chat-input"
+                  name="chat-input"
+                  spellcheck="false"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+  <script src="./fileRenderer.js"></script>
+  <script src="./listeners.js"></script>
+</body>
+</html>
